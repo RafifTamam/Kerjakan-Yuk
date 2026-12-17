@@ -1,0 +1,41 @@
+{
+  "name": "kerjakan-yuk",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Kerjakan Yuk - aplikasi to-do list desktop ringan untuk Windows 11",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "tauri:build:signed": "powershell -NoProfile -File scripts/build-signed.ps1",
+    "verify:signatures": "powershell -NoProfile -File scripts/verify-signatures.ps1",
+    "cert:show": "powershell -NoProfile -File scripts/get-code-signing-cert.ps1",
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "icon": "node scripts/make-icon.mjs && tauri icon app-icon.png"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.12.4",
+    "@tauri-apps/plugin-dialog": "^2.8.3",
+    "@tauri-apps/plugin-notification": "^2.7.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tauri-apps/cli": "^2.12.3",
+    "eslint": "^10.13.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.71.2",
+    "vite": "^8.3.4",
+    "vitest": "^5.0.5"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}

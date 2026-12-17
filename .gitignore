@@ -1,0 +1,36 @@
+# --- Dependensi & hasil build ---
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+# Dibuat ulang oleh `npm run icon` (scripts/make-icon.mjs)
+app-icon.png
+
+# --- Rahasia & material code signing (jangan pernah di-commit) ---
+.env
+.env.*
+*.pfx
+*.p12
+*.pvk
+*.key
+*.pem
+*.cer
+*.crt
+src-tauri/tauri.signing.*.json
+# Contoh konfigurasi signing tetap boleh di-commit
+!src-tauri/tauri.signing.*.json.example
+tools/CodeSignTool-*/
+tools/*.zip
+
+# --- File sementara / OS / editor ---
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*~
+
+# --- Bahan pertimbangan (belum diputuskan): berkas ekspor data tugas ---
+# Hapus baris ini hanya jika berkas ini diputuskan aman sebagai contoh di repo.
+kerjakan-yuk-2026-10-18.json

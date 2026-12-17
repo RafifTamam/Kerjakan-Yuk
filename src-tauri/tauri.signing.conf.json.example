@@ -1,0 +1,11 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "windows": {
+      "digestAlgorithm": "sha256",
+      "certificateThumbprint": "0000000000000000000000000000000000000000",
+      "timestampUrl": "http://time.certum.pl",
+      "tsp": true
+    }
+  }
+}

@@ -1,0 +1,81 @@
+/* Variabel tema Kerjakan Yuk.
+ *
+ * Palet mengikuti PRD 8.7 persis untuk warna utama. Tema "system" memakai
+ * media query prefers-color-scheme sehingga perubahan tema Windows langsung
+ * terlihat tanpa JavaScript.
+ */
+
+:root[data-theme='light'],
+:root[data-theme='system'] {
+  color-scheme: light;
+  --bg: #f4f5f9;
+  --card: #ffffff;
+  --card-hover: #fbfbfe;
+  --text: #242436;
+  --text-muted: #5d6076;
+  --accent: #6c5ce7;
+  --accent-strong: #5a4bd1;
+  --accent-contrast: #ffffff;
+  --done: #00b894;
+  --danger: #d63031;
+  --danger-contrast: #ffffff;
+  --overdue: #c92a2a;
+  --border: #e2e4ee;
+  --chip-bg: #eef0f7;
+  --input-bg: #ffffff;
+  --overlay: rgba(30, 30, 46, 0.35);
+  --shadow: 0 10px 24px rgba(35, 38, 59, 0.16);
+  --focus-ring: #6c5ce7;
+  --snackbar-bg: #2b2c3a;
+  --snackbar-text: #f4f5f9;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1e1e2e;
+  --card: #252630;
+  --card-hover: #2b2c38;
+  --text: #e0e0e0;
+  --text-muted: #9aa0b4;
+  --accent: #6c5ce7;
+  --accent-strong: #7e6ff0;
+  --accent-contrast: #ffffff;
+  --done: #00b894;
+  --danger: #ff6b6b;
+  --danger-contrast: #1e1e2e;
+  --overdue: #ff6b6b;
+  --border: #33344a;
+  --chip-bg: #2e2f3d;
+  --input-bg: #1b1c29;
+  --overlay: rgba(10, 10, 18, 0.6);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --focus-ring: #a29bfe;
+  --snackbar-bg: #3a3b4d;
+  --snackbar-text: #f4f5f9;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='system'] {
+    color-scheme: dark;
+    --bg: #1e1e2e;
+    --card: #252630;
+    --card-hover: #2b2c38;
+    --text: #e0e0e0;
+    --text-muted: #9aa0b4;
+    --accent: #6c5ce7;
+    --accent-strong: #7e6ff0;
+    --accent-contrast: #ffffff;
+    --done: #00b894;
+    --danger: #ff6b6b;
+    --danger-contrast: #1e1e2e;
+    --overdue: #ff6b6b;
+    --border: #33344a;
+    --chip-bg: #2e2f3d;
+    --input-bg: #1b1c29;
+    --overlay: rgba(10, 10, 18, 0.6);
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    --focus-ring: #a29bfe;
+    --snackbar-bg: #3a3b4d;
+    --snackbar-text: #f4f5f9;
+  }
+}
