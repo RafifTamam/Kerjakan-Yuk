@@ -621,6 +621,123 @@ describe('Pengingat, alarm, dan notifikasi', () => {
     ).toBe(true);
   });
 
+  it('permintaan panel pengingat dibersihkan bila tugasnya selesai sebelum dikonsumsi', async () => {
+    const s = buatSetup({ nowMs: Date.parse('2026-10-20T10:00:00+07:00') });
+    await s.controller.handleMessage({
+      type: 'createTask',
+      title: 'Terlambat',
+      dueDate: '2026-10-19',
+    });
+    expect(s.notifications.created).toHaveLength(1);
+
+    s.setNow(Date.parse('2026-10-20T10:05:00+07:00'));
+    await s.controller.onNotificationClicked(REMINDER_NOTIFICATION_ID);
+    const sebelum = snapshotDari(
+      await s.controller.handleMessage({ type: 'getSnapshot' }),
+    );
+    expect(sebelum.pendingPanel).toMatchObject({ open: true, taskIds: ['id-1'] });
+
+    await s.controller.handleMessage({ type: 'completeTask', id: 'id-1' });
+
+    const sesudah = snapshotDari(
+      await s.controller.handleMessage({ type: 'getSnapshot' }),
+    );
+    expect(sesudah.pendingPanel).toEqual({
+      open: false,
+      taskIds: [],
+      updatedAt: null,
+    });
+
+    const consumed = await s.controller.handleMessage({
+      type: 'consumePendingPanel',
+    });
+    if (!consumed.ok || !('consumedPendingPanel' in consumed)) {
+      throw new Error('Respons consumePendingPanel tidak sesuai.');
+    }
+    expect(consumed.shouldOpenReminderPanel).toBe(false);
+    expect(consumed.consumedPendingPanel).toEqual({
+      open: false,
+      taskIds: [],
+      updatedAt: null,
+    });
+  });
+
+  it('tidak membuka panel untuk flag open tanpa daftar tugas', async () => {
+    const s = buatSetup();
+    await s.area.set({
+      [STORAGE_KEYS.pendingPanel]: { open: true, taskIds: [], updatedAt: 123 },
+    });
+
+    const consumed = await s.controller.handleMessage({
+      type: 'consumePendingPanel',
+    });
+    if (!consumed.ok || !('consumedPendingPanel' in consumed)) {
+      throw new Error('Respons consumePendingPanel tidak sesuai.');
+    }
+    expect(consumed.shouldOpenReminderPanel).toBe(false);
+    expect(consumed.consumedPendingPanel).toEqual({
+      open: true,
+      taskIds: [],
+      updatedAt: 123,
+    });
+
+    const sesudah = snapshotDari(
+      await s.controller.handleMessage({ type: 'getSnapshot' }),
+    );
+    expect(sesudah.pendingPanel).toEqual({
+      open: false,
+      taskIds: [],
+      updatedAt: null,
+    });
+  });
+
+  it('openReminderPanel mengabaikan ID yang tidak aktif', async () => {
+    const s = buatSetup();
+    await s.controller.handleMessage({
+      type: 'createTask',
+      title: 'Aktif',
+      dueDate: '2026-10-25',
+    });
+
+    const respons = snapshotDari(
+      await s.controller.handleMessage({
+        type: 'openReminderPanel',
+        taskIds: ['id-1', 'tidak-ada'],
+      }),
+    );
+    expect(respons.pendingPanel).toMatchObject({
+      open: true,
+      taskIds: ['id-1'],
+    });
+
+    const kosong = snapshotDari(
+      await s.controller.handleMessage({
+        type: 'openReminderPanel',
+        taskIds: ['tidak-ada'],
+      }),
+    );
+    expect(kosong.pendingPanel).toEqual({
+      open: false,
+      taskIds: [],
+      updatedAt: null,
+    });
+  });
+
+  it('onNotificationClicked tidak membuka UI bila tidak ada tugas pengingat aktif', async () => {
+    const s = buatSetup();
+    await s.controller.onNotificationClicked(REMINDER_NOTIFICATION_ID);
+
+    const sesudah = snapshotDari(
+      await s.controller.handleMessage({ type: 'getSnapshot' }),
+    );
+    expect(sesudah.pendingPanel).toEqual({
+      open: false,
+      taskIds: [],
+      updatedAt: null,
+    });
+    expect(s.runtime.openedCount).toBe(0);
+  });
+
   it('alarm tengah malam memperbarui badge tanpa pengingat H-1', async () => {
     const s = buatSetup({ nowMs: Date.parse('2026-10-19T23:59:00+07:00') });
     const snap = snapshotDari(

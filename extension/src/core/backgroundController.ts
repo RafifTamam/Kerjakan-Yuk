@@ -261,10 +261,13 @@ export class BackgroundController {
 
   private removePendingRequestTask(working: WorkingState, taskId: string): void {
     if (!working.pendingPanel.taskIds.includes(taskId)) return;
-    working.pendingPanel = {
-      ...working.pendingPanel,
-      taskIds: working.pendingPanel.taskIds.filter((id) => id !== taskId),
-    };
+    const taskIds = working.pendingPanel.taskIds.filter((id) => id !== taskId);
+    // Permintaan buka panel tanpa tugas aktif tidak ada gunanya dan membuat
+    // consumePendingPanel membuka panel kosong. Kembalikan ke keadaan default.
+    working.pendingPanel =
+      taskIds.length === 0
+        ? createDefaultPendingPanel()
+        : { ...working.pendingPanel, taskIds };
   }
 
   private async clearReminderNotification(): Promise<void> {
@@ -673,6 +676,9 @@ export class BackgroundController {
       case 'consumePendingPanel': {
         const working = await this.loadWorkingState();
         const consumed = serializePendingPanel(working.pendingPanel);
+        // Panel hanya dibuka bila ada tugas yang benar-benar perlu ditampilkan;
+        // flag open tanpa taskIds (mis. sisa data lama) tidak membuka panel kosong.
+        const shouldOpen = consumed.open && consumed.taskIds.length > 0;
         if (consumed.open || consumed.taskIds.length > 0) {
           working.pendingPanel = createDefaultPendingPanel();
           await this.storage.savePendingPanel(working.pendingPanel);
@@ -680,7 +686,7 @@ export class BackgroundController {
         return {
           ok: true,
           snapshot: buildSnapshot(working, nowMs, this.timeZone),
-          shouldOpenReminderPanel: consumed.open,
+          shouldOpenReminderPanel: shouldOpen,
           consumedPendingPanel: consumed,
         };
       }
@@ -690,11 +696,11 @@ export class BackgroundController {
         const activeIds = requestedIds.filter((id) =>
           working.tasks.some((task) => task.id === id && task.status === 'active'),
         );
-        working.pendingPanel = {
-          open: true,
-          taskIds: [...new Set(activeIds)],
-          updatedAt: nowMs,
-        };
+        const uniqueIds = [...new Set(activeIds)];
+        working.pendingPanel =
+          uniqueIds.length === 0
+            ? createDefaultPendingPanel()
+            : { open: true, taskIds: uniqueIds, updatedAt: nowMs };
         await this.storage.savePendingPanel(working.pendingPanel);
         return {
           ok: true,
@@ -816,13 +822,13 @@ export class BackgroundController {
         const activeIds = working.runtime.pendingPanel.filter((id) =>
           working.tasks.some((task) => task.id === id && task.status === 'active'),
         );
-        working.pendingPanel = {
-          open: true,
-          taskIds: [...new Set(activeIds)],
-          updatedAt: nowMs,
-        };
+        const uniqueIds = [...new Set(activeIds)];
+        working.pendingPanel =
+          uniqueIds.length === 0
+            ? createDefaultPendingPanel()
+            : { open: true, taskIds: uniqueIds, updatedAt: nowMs };
         await this.storage.savePendingPanel(working.pendingPanel);
-        await this.tryOpenExtensionUi();
+        if (working.pendingPanel.open) await this.tryOpenExtensionUi();
       } catch (error) {
         this.logger.error(
           `Kerjakan Yuk: gagal menangani klik notifikasi: ${errorMessage(error)}`,
