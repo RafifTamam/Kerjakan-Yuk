@@ -1,0 +1,32 @@
+/* Gaya dasar permukaan ekstensi. Tema dan komponen UI menyusul pada tahap UI. */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  box-sizing: border-box;
+  background: #f4f5f9;
+  color: #242436;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px;
+}
+
+body.surface-popup {
+  width: 360px;
+  height: 560px;
+  overflow: hidden;
+}
+
+body.surface-sidepanel {
+  min-width: 280px;
+  min-height: 100vh;
+}
+
+#app {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 16px;
+}

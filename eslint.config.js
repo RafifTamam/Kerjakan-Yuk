@@ -3,7 +3,15 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'node_modules/**', 'src-tauri/**', 'scripts/**', 'eslint.config.js'],
+    ignores: [
+      'dist/**',
+      'dist-ext/**',
+      'node_modules/**',
+      'src-tauri/**',
+      'scripts/**',
+      'extension/public/**',
+      'eslint.config.js',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
