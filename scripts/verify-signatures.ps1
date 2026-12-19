@@ -33,7 +33,13 @@ function Find-SignTool {
     )
 
     foreach ($registryPath in $registryPaths) {
-        $kitsRoot = (Get-ItemProperty -Path $registryPath -ErrorAction SilentlyContinue).KitsRoot10
+        $registryValues = Get-ItemProperty -Path $registryPath -ErrorAction SilentlyContinue
+        if (-not $registryValues) { continue }
+
+        $kitsRootProperty = $registryValues.PSObject.Properties['KitsRoot10']
+        if (-not $kitsRootProperty) { continue }
+
+        $kitsRoot = [string]$kitsRootProperty.Value
         if ([string]::IsNullOrWhiteSpace($kitsRoot)) { continue }
 
         $binRoot = Join-Path $kitsRoot 'bin'
@@ -100,6 +106,8 @@ foreach ($item in @(
 
 if ($targets.Count -eq 0) {
     [Console]::Error.WriteLine('Tidak ada file yang bisa diverifikasi.')
+    [Console]::Error.WriteLine("Installer belum ada di $bundleDir dan tidak ada file terinstal di $InstalledDir.")
+    [Console]::Error.WriteLine('Bangun installer bertanda tangan terlebih dahulu dengan npm run tauri:build:signed.')
     exit 1
 }
 
@@ -112,6 +120,7 @@ if (-not $signTool) {
 
 $failed = $false
 $rows = @()
+$failedFiles = @()
 
 foreach ($target in $targets) {
     Write-Host ''
@@ -131,6 +140,21 @@ foreach ($target in $targets) {
     Write-Host "Timestamp : $timestampSubject"
     Write-Host "SHA256    : $hash"
 
+    $reasons = @()
+    if ($signature.Status -ne 'Valid') {
+        $reasons += "status tanda tangan $($signature.Status)"
+    }
+    if (-not $signature.SignerCertificate) {
+        if ($signature.Status -eq 'NotSigned') {
+            $reasons += 'belum ditandatangani (NotSigned)'
+        } else {
+            $reasons += 'tidak memiliki sertifikat penanda tangan'
+        }
+    }
+    if (-not $signature.TimeStamperCertificate) {
+        $reasons += 'tidak memiliki timestamp RFC 3161'
+    }
+
     $toolResult = 'tidak dijalankan'
     if ($signTool) {
         # PowerShell 5.1 mengubah stderr native menjadi terminating error saat
@@ -148,14 +172,22 @@ foreach ($target in $targets) {
 
         $toolResult = if ($exitCode -eq 0) { 'OK' } else { "GAGAL (exit $exitCode)" }
         $output | Select-Object -Last 8 | ForEach-Object { Write-Host "  $_" }
-        if ($exitCode -ne 0) { $failed = $true }
+        if ($exitCode -ne 0) {
+            $reasons += 'signtool verify gagal'
+        }
     }
 
-    if ($signature.Status -ne 'Valid') { $failed = $true }
-    if (-not $signature.SignerCertificate) { $failed = $true }
     if (-not $signature.TimeStamperCertificate) {
         Write-Warning "Tidak ada timestamp pada $($target.Path)."
+    }
+
+    if ($reasons.Count -gt 0) {
         $failed = $true
+        $failedFiles += [pscustomobject]@{
+            Peran  = $target.Role
+            Path   = $target.Path
+            Alasan = ($reasons -join '; ')
+        }
     }
 
     $rows += [pscustomobject]@{
@@ -172,7 +204,13 @@ Write-Host '=== Ringkasan ==='
 $rows | Format-Table Peran, Status, Timestamp, signtool, SHA256 -AutoSize -Wrap
 
 if ($failed) {
-    [Console]::Error.WriteLine('Verifikasi GAGAL: ada file tanpa tanda tangan valid/timestamp.')
+    [Console]::Error.WriteLine('Verifikasi GAGAL: ada file yang belum memenuhi syarat tanda tangan.')
+    foreach ($item in $failedFiles) {
+        [Console]::Error.WriteLine("  - $($item.Peran): $($item.Path)")
+        [Console]::Error.WriteLine("    Alasan: $($item.Alasan)")
+    }
+    [Console]::Error.WriteLine('File harus ditandatangani dengan sertifikat Certum yang valid saat build (npm run tauri:build:signed),')
+    [Console]::Error.WriteLine('bukan ditandatangani ulang setelah installer selesai dibuat. Jalankan npm run cert:show untuk memeriksa sertifikat.')
     exit 1
 }
 

@@ -3,7 +3,7 @@
 **Proyek:** Kerjakan Yuk
 **Jalur:** Certum Individual Cloud CODE (via SSLmentor atau Certum langsung)
 **Status:** menunggu pembelian dan validasi oleh pengguna
-**Terakhir diperbarui:** 17 November 2026
+**Terakhir diperbarui:** 19 Desember 2026
 
 ---
 
@@ -179,7 +179,7 @@ npm run tauri:build:signed
 
 Yang dilakukan script:
 
-1. Validasi thumbprint dan sertifikat (ada, punya private key, belum kedaluwarsa).
+1. Validasi thumbprint dan sertifikat (ada di `Cert:\CurrentUser\My`, punya private key, EKU Code Signing, RSA, belum berlaku/kedaluwarsa).
 2. Membuat `src-tauri/tauri.signing.local.json` sementara.
 3. Menjalankan `tauri build` dengan:
 
@@ -199,6 +199,8 @@ Yang dilakukan script:
 4. Tauri menandatangani binary utama, plugin DLL NSIS, installer, dan uninstaller.
 5. Script memverifikasi installer `Valid` + timestamp.
 6. Konfigurasi sementara dihapus.
+
+Jika kompilasi Rust diblokir Application Control/SAC (`An Application Control policy has blocked this file. (os error 4551)`), script berhenti dengan pesan Bahasa Indonesia yang jelas. Solusinya adalah build + signing di PC/VM Windows terpisah yang tidak memblokir build script lokal; **jangan menonaktifkan SAC/Defender** di mesin utama.
 
 Output installer:
 
@@ -236,6 +238,8 @@ Kriteria lulus untuk setiap file:
 - `SignerCertificate.Subject` adalah nama Anda (sesuai validasi Certum)
 - `TimeStamperCertificate` terisi
 - `signtool verify /pa /all /v` → `Number of signatures successfully Verified: 1`, `Number of errors: 0`
+
+Jika ada file yang `NotSigned`, tidak `Valid`, atau tanpa timestamp, script keluar dengan status gagal dan mencantumkan peran, path, serta alasan tiap file yang bermasalah.
 
 Simpan hash SHA-256 installer untuk catatan rilis:
 
@@ -296,12 +300,13 @@ Lakukan di Windows 11 dengan SAC **enforcing**:
 
 | Gejala | Penyebab umum | Tindakan |
 |---|---|---|
-| `Sertifikat ... tidak ditemukan` | SimplySign belum terhubung; thumbprint salah | Hubungkan SimplySign Desktop, ulangi `npm run cert:show` |
+| `Sertifikat Certum tidak ditemukan` | SimplySign belum terhubung; thumbprint salah | Hubungkan SimplySign Desktop, ulangi `npm run cert:show` |
 | `tidak memiliki private key` | Sesi SimplySign tidak aktif | Hubungkan ulang SimplySign |
+| `Sertifikat belum berlaku` | Waktu sistem salah atau sertifikat belum aktif | Periksa waktu Windows dan status aktivasi Certum |
 | `Sertifikat sudah kedaluwarsa` | Certum butuh reissue | Ajukan reissue; thumbprint akan berubah |
 | `SignTool Error: No certificates were found` | `/sha1` tidak cocok atau cert tidak terlihat | Pastikan sesi aktif dan thumbprint benar |
 | Timestamp gagal | Jaringan memblokir `time.certum.pl` | Coba jaringan lain; pastikan port 80 keluar diizinkan |
-| Build gagal `os error 4551` | Application Control/SAC memblokir build script | Pindah ke mesin build/VM; **jangan matikan SAC** |
+| Build gagal `os error 4551` | Application Control/SAC memblokir build script | Script berhenti dengan pesan khusus; pindah ke mesin build/VM dan **jangan matikan SAC** |
 | `signtool.exe` tidak ditemukan saat verifikasi | Windows SDK tidak ada di `PATH` | Script mencari lewat registry; pastikan Windows SDK terpasang |
 | Signing berhenti tanpa pesan | Sesi SimplySign habis / prompt PIN tidak terlihat | Hubungkan ulang; jalankan dari sesi desktop interaktif |
 | Installer `Valid` tetapi aplikasi diblokir | Binary di dalam installer tidak tertandatangani | Pastikan signing terjadi saat build, bukan setelah installer selesai |

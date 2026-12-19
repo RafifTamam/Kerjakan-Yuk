@@ -49,7 +49,7 @@ npm run tauri:build    # build produksi + installer NSIS
 npm run icon           # buat ulang app-icon.png + varian ikon Tauri
 ```
 
-`npm run icon` memakai `tauri icon` untuk membuat ulang seluruh varian ikon platform. Untuk target Windows/NSIS, varian Android/iOS dan logo platform lain yang tidak dirujuk `tauri.conf.json` tidak diperlukan dan boleh diabaikan.
+`npm run icon` memakai `tauri icon` untuk membuat ulang seluruh varian ikon platform. Untuk target Windows/NSIS, repo hanya menyimpan 4 ikon aktif yang dirujuk `src-tauri/tauri.conf.json` (`icons/32x32.png`, `icons/128x128.png`, `icons/128x128@2x.png`, `icons/icon.ico`); varian platform lain yang dihasilkan `tauri icon` tidak diperlukan dan tidak perlu di-commit.
 
 Hasil build:
 

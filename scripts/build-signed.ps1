@@ -87,11 +87,11 @@ try {
 
 if (-not $cert) {
     Fail @"
-Sertifikat $normalizedThumbprint tidak ditemukan di Cert:\CurrentUser\My.
-Periksa:
+Sertifikat Certum tidak ditemukan di Cert:\CurrentUser\My.
+Pastikan:
   - SimplySign Desktop sudah terhubung ke akun Certum;
-  - sertifikat sudah aktif dan terpasang;
-  - thumbprint yang dipakai benar.
+  - sertifikat sudah aktif dan terpasang di Windows Certificate Store;
+  - thumbprint diambil ulang dengan: npm run cert:show
 "@
 }
 
@@ -106,6 +106,10 @@ if ($eku -notcontains '1.3.6.1.5.5.7.3.3') {
 
 if ($cert.PublicKey.Oid.Value -ne '1.2.840.113549.1.1.1') {
     Fail "Sertifikat bukan RSA (OID $($cert.PublicKey.Oid.Value)). Smart App Control belum mendukung ECC/ECDSA."
+}
+
+if ($cert.NotBefore -gt (Get-Date)) {
+    Fail "Sertifikat belum berlaku sampai $($cert.NotBefore). Periksa waktu sistem dan aktivasi sertifikat."
 }
 
 if ($cert.NotAfter -le (Get-Date)) {
@@ -146,15 +150,42 @@ try {
     Write-Host 'Pastikan sesi SimplySign Desktop masih aktif (maksimal 2 jam).'
     Write-Host ''
 
+    $buildLines = @()
     Push-Location -LiteralPath $repoRoot
     try {
-        & npm run tauri:build -- --config $configPath
-        $buildExitCode = $LASTEXITCODE
+        # PowerShell 5.1 mengubah stderr native menjadi terminating error saat
+        # $ErrorActionPreference = 'Stop'. Turunkan sementara agar output build
+        # tetap tampil dan dapat diperiksa untuk mendeteksi blokir SAC.
+        $previousPreference = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        try {
+            & npm.cmd run tauri:build -- --config $configPath 2>&1 | Tee-Object -Variable buildLines
+            $buildExitCode = $LASTEXITCODE
+        }
+        finally {
+            $ErrorActionPreference = $previousPreference
+        }
     }
     finally {
         Pop-Location
     }
 
+    $buildText = ($buildLines | ForEach-Object { "$_" }) -join "`n"
+    if ($buildText -match '(?i)os error 4551|An Application Control policy has blocked') {
+        Fail @'
+Build lokal diblokir Smart App Control / Application Control Windows
+(build script Rust tidak dapat dijalankan: "os error 4551").
+
+Ini bukan masalah konfigurasi signing. Jangan menonaktifkan SAC/Defender
+atau mengubah kebijakan keamanan Windows untuk mengakalinya.
+
+Lakukan build bertanda tangan di PC/VM Windows terpisah yang tidak memblokir
+build script Rust, dengan SimplySign Desktop terhubung, lalu jalankan ulang:
+  npm run tauri:build:signed
+'@
+    }
+
+    if ($null -eq $buildExitCode) { $buildExitCode = 1 }
     if ($buildExitCode -ne 0) {
         Fail "tauri build gagal dengan exit code $buildExitCode."
     }

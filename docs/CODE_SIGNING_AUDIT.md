@@ -173,8 +173,8 @@ Dari source `tauri-bundler`:
 ### 6.4 Rahasia dan CI
 
 - Tidak ditemukan `*.pfx`, `*.p12`, `*.cer`, `*.pem`, atau `*.key` di luar folder build/dependensi.
-- Saat audit awal tidak ada folder `.github/`. Sekarang ditambahkan contoh workflow SSL.com **tidak aktif** di `.github/workflows/release-sign-sslcom.yml.example`. Ekstensi `.example` membuat GitHub Actions mengabaikannya. Untuk jalur Certum, signing tidak berjalan di CI.
-- Proyek belum berupa repositori Git.
+- Saat audit awal tidak ada folder `.github/`. Contoh workflow SSL.com yang semula dibuat sudah dihapus dari repo; untuk jalur Certum, signing tidak berjalan di CI.
+- Repositori Git lokal sudah ada dan memakai branch `main`.
 - Skema lokal `src-tauri/gen/schemas/desktop-schema.json` hanyalah skema ACL/capabilities, **bukan** skema konfigurasi Tauri. Skema ini tidak memuat opsi signing, sehingga tidak bisa dipakai sebagai bukti ada/tidaknya konfigurasi signing.
 
 ### 6.5 Temuan tambahan: build lokal diblokir SAC
@@ -307,7 +307,7 @@ Harga di bawah adalah hasil riset saat audit (17 November 2026) dan **dapat beru
 
 - Gratis untuk proyek open source yang memenuhi syarat.
 - Signing OV-level melalui pipeline terkelola.
-- Proyek ini saat ini bukan repositori Git dan belum open source, sehingga belum memenuhi syarat. Bisa dipertimbangkan jika proyek dibuka.
+- Proyek ini belum open source, sehingga belum memenuhi syarat. Bisa dipertimbangkan jika proyek dibuka.
 
 **Certum Open Source** juga layak dipertimbangkan jika proyek dibuka:
 
@@ -416,35 +416,9 @@ Catatan operasional:
 - Pada mesin audit ini, build lokal diblokir Application Control/SAC pada tahap build script Rust (bagian 6.5). Gunakan mesin build/VM terpisah.
 - Jangan mengubah execution policy atau kebijakan keamanan mesin secara permanen.
 
-### 9.3 Opsi alternatif — SSL.com eSigner via `signCommand`
+### 9.3 Opsi alternatif — SSL.com eSigner (tidak disertakan di repo)
 
-Jika suatu saat proyek beralih ke SSL.com eSigner (misalnya karena butuh CI penuh), gunakan:
-
-- `src-tauri/tauri.signing.sslcom.conf.json.example`
-- `scripts/sign-windows.ps1`
-
-```json
-{
-  "$schema": "https://schema.tauri.app/config/2",
-  "bundle": {
-    "windows": {
-      "digestAlgorithm": "sha256",
-      "signCommand": {
-        "cmd": "powershell",
-        "args": ["-NoProfile", "-File", "scripts/sign-windows.ps1", "%1"]
-      }
-    }
-  }
-}
-```
-
-Cara pakai:
-
-```powershell
-npm run tauri:build -- --config src-tauri/tauri.signing.sslcom.conf.json.example
-```
-
-Karena `signCommand` menggantikan alur `signtool` default, timestamp tidak diatur lewat `timestampUrl`; CodeSignTool menandatangani dan memberi timestamp sendiri. Opsi ini tidak dipakai pada jalur Certum.
+Jika suatu saat proyek beralih ke SSL.com eSigner (misalnya karena butuh CI penuh), gunakan konfigurasi `bundle.windows.signCommand` Tauri v2 dengan tool CodeSignTool resmi SSL.com. Contoh konfigurasi, skrip wrapper, dan workflow SSL.com yang semula disiapkan sudah dihapus dari repo agar tidak ada berkas nonaktif yang membingungkan. Opsi ini tidak dipakai pada jalur Certum.
 
 ### 9.4 Opsi lain — Azure Artifact Signing (hanya jika eligible)
 
@@ -541,11 +515,11 @@ Karena Certum Individual Cloud belum mendukung CI/CD, signing berjalan di mesin 
 - Uninstaller dihasilkan **saat `makensis` berjalan** dan ditandatangani lewat `!uninstfinalize`. Setelah installer selesai dibuat, tidak ada cara resmi untuk menandatangani uninstaller yang sudah tertanam.
 - Karena itu, build dan signing harus terjadi pada mesin dan proses yang sama.
 
-### 10.4 Workflow SSL.com (tidak aktif)
+### 10.4 Workflow CI (tidak dipakai)
 
-`.github/workflows/release-sign-sslcom.yml.example` adalah contoh lama untuk SSL.com eSigner. Ekstensi `.example` membuat GitHub Actions mengabaikannya. Simpan sebagai `release-sign.yml` hanya jika proyek beralih ke SSL.com dan mengisi secret yang diperlukan.
+Contoh workflow CI SSL.com sudah dihapus dari repo. Untuk jalur Certum, signing tidak berjalan di CI cloud; build + signing dilakukan lokal di mesin build dengan SimplySign Desktop (bagian 10.1).
 
-Workflow tersebut **tidak membuktikan SAC**. Runner GitHub tidak menjalankan SAC; installer tetap harus diuji manual di Windows 11 dengan SAC enforcing (bagian 11.5).
+Runner CI **tidak membuktikan SAC** karena SAC hanya berjalan di Windows 11 pengguna; installer tetap harus diuji manual di Windows 11 dengan SAC enforcing (bagian 11.5).
 
 ---
 
@@ -707,17 +681,14 @@ Pada Windows 11 dengan SAC **enforcing**:
 | `docs/CODE_SIGNING_AUDIT.md` | Baru | Laporan audit + desain ini. |
 | `docs/CODE_SIGNING_PHASE2_CERTUM.md` | Baru | Runbook langkah demi langkah untuk jalur Certum. |
 | `src-tauri/tauri.signing.conf.json.example` | Baru | Contoh konfigurasi Certum (`certificateThumbprint` + timestamp). |
-| `src-tauri/tauri.signing.sslcom.conf.json.example` | Baru | Contoh alternatif SSL.com eSigner. |
 | `scripts/build-signed.ps1` | Baru | Build + signing Certum dengan konfigurasi sementara. |
 | `scripts/get-code-signing-cert.ps1` | Baru | Menampilkan sertifikat code signing dan thumbprint. |
 | `scripts/verify-signatures.ps1` | Baru | Verifikasi Authenticode + timestamp + `signtool`. |
-| `scripts/sign-windows.ps1` | Baru | Wrapper CodeSignTool/eSigner (alternatif SSL.com). |
-| `.github/workflows/release-sign-sslcom.yml.example` | Baru | Contoh CI SSL.com; tidak aktif. |
 | `package.json` | Diubah | Script `tauri:build:signed`, `verify:signatures`, `cert:show`. |
 | `.gitignore` | Diubah | Mencegah commit material rahasia dan konfigurasi signing lokal. |
 | `README.md` | Diubah | Menambahkan tautan ke audit dan peringatan rahasia signing. |
 
-Tidak ada perubahan pada fitur, UI, model data, atau logika aplikasi.
+Contoh konfigurasi, skrip, dan workflow SSL.com yang semula dibuat pada fase ini sudah dihapus dari repositori; jalur yang tersedia hanya Certum. Tidak ada perubahan pada fitur, UI, model data, atau logika aplikasi.
 
 ---
 
