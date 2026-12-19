@@ -34,3 +34,16 @@ Desktop.ini
 # --- Bahan pertimbangan (belum diputuskan): berkas ekspor data tugas ---
 # Hapus baris ini hanya jika berkas ini diputuskan aman sebagai contoh di repo.
 kerjakan-yuk-2026-10-18.json
+
+# --- Ekstensi Brave (Manifest V3) ---
+# Hasil build dan paket ekstensi tidak di-commit.
+dist-ext/
+extension/dist/
+extension/.vite/
+*.crx
+*.xpi
+*.zip
+coverage/
+
+# Private key untuk manifest "key"/packing ekstensi tidak boleh masuk repo.
+# *.pem dan *.key sudah tercakup pada aturan code signing di atas.

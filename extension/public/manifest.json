@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Kerjakan Yuk",
+  "version": "1.0.0",
+  "description": "To-do list lokal dengan pengingat H-1, History, dan ekspor/impor JSON.",
+  "minimum_chrome_version": "116",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5hu0DLlDivvF5qvhlFSoRX1TffvhShuV3yKKNZUzvpzIAc7N4u+ou+ynUlA8p1K2pwV5GQWiF53aJNdQCw6gMjNwCyKNhPqAAvNLWnCJYZIm+CfFLK2fBfeX1ixGtWS+LR9vY2KurMvhm81faioENLKGrhLUM5E3dL5igoZnV5dWZgctoCwiKk2j48NxIwIWcIiQjW+dJ54J+/VUwet5GvnnawE4U2+8UtCLYfYYyBQDSVAoCd6dhC9L9jlt1L0qE8SOGm1FgY9sFEQbpYrMIwdtgmoHcNo8FU/sHJR4lG2IUJJ/y/a3KvvYcKmivhSU51F55c+SjpopjIWfm7TYOQIDAQAB",
+  "permissions": ["storage", "alarms", "notifications", "sidePanel"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Kerjakan Yuk",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'self'; base-uri 'none'"
+  }
+}
