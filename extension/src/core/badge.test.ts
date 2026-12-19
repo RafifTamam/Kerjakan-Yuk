@@ -89,6 +89,20 @@ describe('computeBadge', () => {
     });
   });
 
+  it('menampilkan "99+" bila jumlah tugas relevan lebih dari 99', () => {
+    const tugasBanyak = Array.from({ length: 100 }, (_, index) =>
+      tugas(`terlambat-${String(index)}`, '2026-10-19'),
+    );
+    const hasil = computeBadge(tugasBanyak, hariIni);
+    expect(hasil.count).toBe(100);
+    expect(hasil.text).toBe('99+');
+
+    const pas = Array.from({ length: 99 }, (_, index) =>
+      tugas(`pas-${String(index)}`, hariIni),
+    );
+    expect(computeBadge(pas, hariIni).text).toBe('99');
+  });
+
   it('tidak mengubah daftar tugas masukan', () => {
     const tasks = Object.freeze([tugas('a', '2026-10-18'), tugas('b', hariIni)]);
     expect(computeBadge(tasks, hariIni).count).toBe(2);

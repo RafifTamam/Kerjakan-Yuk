@@ -15,9 +15,13 @@ export interface BadgeSummary {
   dueTodayCount: number;
   /** Teks badge; string kosong saat tidak ada tugas relevan. */
   text: string;
-  /** Warna latar badge; null saat tidak ada tugas relevan. */
+    /** Warna latar badge; null saat tidak ada tugas relevan. */
   color: string | null;
 }
+
+/** Teks badge maksimum yang ditampilkan; lebih dari 99 ditampilkan "99+". */
+export const BADGE_MAX_COUNT = 99;
+export const BADGE_TEXT_COLOR = '#FFFFFF';
 
 /**
  * Menghitung ringkasan badge toolbar. `today` adalah tanggal kalender lokal
@@ -39,7 +43,7 @@ export function computeBadge(tasks: readonly Task[], today: string): BadgeSummar
     count,
     overdueCount,
     dueTodayCount,
-    text: String(count),
+    text: count > BADGE_MAX_COUNT ? '99+' : String(count),
     color: overdueCount > 0 ? BADGE_COLOR_OVERDUE : BADGE_COLOR_DUE_TODAY,
   };
 }
